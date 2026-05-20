@@ -1,0 +1,29 @@
+Lectura de archivo CSV con BufferedReader
+==========================================
+Este método lee un archivo CSV línea por línea y persiste cada fila como una entidad Tarjeta.
+
+Pasos:
+ 1. Abrimos el archivo con BufferedReader y UTF-8 para manejar acentos y caracteres especiales.
+ 2. Salteamos la primera línea (encabezado) con un readLine() antes del while.
+ 3. Dividimos cada línea por el delimitador (;) para obtener un array de columnas.
+ 4. Construimos el objeto Tarjeta con los datos de cada columna.
+ 5. Persistimos cada objeto con el repository.
+
+public void importarTarjetas(String rutaArchivo) {
+    try (BufferedReader br = Files.newBufferedReader(Path.of(rutaArchivo), StandardCharsets.UTF_8)) {
+        String linea;
+        br.readLine(); // saltamos el encabezado
+        while ((linea = br.readLine()) != null) {
+            String[] columnas = linea.split(";");
+            Tarjeta tarjeta = new Tarjeta(
+                null,           // id lo genera la base
+                columnas[0],    // numero
+                columnas[1],    // titular
+                Float.parseFloat(columnas[2]) // limite_credito
+            );
+            tarjetaRepository.crearTarjeta(tarjeta);
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
